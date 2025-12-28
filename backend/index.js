@@ -1,24 +1,26 @@
 const express = require('express');
 const app = express();
+const bcrypt = require('bcrypt');
+const cors = require('cors');
+const jwt = require('jsonwebtoken');
 
+app.use(cors());
 app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
 
+const auth = require('./utils/auth');
 const connectDB = require('./utils/database');
-connectDB();
-const { ItemModel } = require('./utils/schemaModels');
+const { ItemModel, UserModel } = require('./utils/schemaModels');
 
-// Item functions
+// ITEM functions
 // Create Item
-app.post('/item/create', async (req, res) => {
+app.post('/item/create', auth, async (req, res) => {
   try {
     await connectDB();
     await ItemModel.create(req.body);
-    res.status(200).json({ message: 'Item created successfully' });
+    return res.status(200).json({ message: 'アイテム作成成功' });
   } catch (err) {
-    res
-      .status(400)
-      .json({ message: 'Error creating item', error: err.message });
+    return res.status(400).json({ message: 'アイテム作成失敗' });
   }
 });
 
@@ -52,7 +54,7 @@ app.get('/item/:id', async (req, res) => {
 });
 
 // Update Item
-app.put('/item/update/:id', async (req, res) => {
+app.put('/item/update/:id', auth, async (req, res) => {
   try {
     await connectDB();
     const singleItem = await ItemModel.findById(req.params.id);
@@ -68,7 +70,7 @@ app.put('/item/update/:id', async (req, res) => {
 });
 
 // Delete Item
-app.delete('/item/delete/:id', async (req, res) => {
+app.delete('/item/delete/:id', auth, async (req, res) => {
   try {
     await connectDB();
     const singleItem = await ItemModel.findById(req.params.id);
@@ -83,10 +85,60 @@ app.delete('/item/delete/:id', async (req, res) => {
   }
 });
 
-// User functions
+// USER functions
 // Register User
-// Login User
+app.post('/user/register', async (req, res) => {
+  try {
+    let { name, email, password } = req.body;
+    await connectDB();
+    password = await bcrypt.hash(password, 10);
 
-app.listen(5050, () => {
-  console.log('Listening on localhost port 5050');
+    await UserModel.create({ name, email, password });
+    return res.status(200).json({ message: 'ユーザー登録成功' });
+  } catch (err) {
+    return res.status(400).json({ message: 'ユーザー登録失敗' });
+  }
+});
+
+// Login User
+const secret_key = process.env.SECRET_KEY;
+
+app.post('/user/login', async (req, res) => {
+  try {
+    await connectDB();
+    const savedUserData = await UserModel.findOne({ email: req.body.email });
+
+    const comparePassword = async (password, hash) => {
+      return bcrypt.compare(password, hash);
+    };
+    const isPasswordCorrect = await comparePassword(
+      req.body.password,
+      savedUserData.password
+    );
+    if (savedUserData) {
+      if (isPasswordCorrect) {
+        const payload = {
+          email: req.body.email,
+        };
+        const token = jwt.sign(payload, secret_key, { expiresIn: '23h' });
+        return res.status(200).json({ message: 'ログイン成功', token: token });
+      } else {
+        return res
+          .status(400)
+          .json({ message: 'ログイン失敗：パスワードが間違っています' });
+      }
+    } else {
+      return res
+        .status(400)
+        .json({ message: 'ログイン失敗：ユーザー登録をしてください' });
+    }
+  } catch (err) {
+    return res.status(400).json({ message: 'ログイン失敗' });
+  }
+});
+
+const port = process.env.PORT || 5050;
+
+app.listen(port, () => {
+  console.log(`Listening on localhost port ${port}`);
 });
