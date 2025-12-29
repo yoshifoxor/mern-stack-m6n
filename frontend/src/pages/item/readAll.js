@@ -5,8 +5,9 @@ const ReadAll = () => {
   const [allItems, setAllIetms] = useState();
 
   useEffect(() => {
+    document.title = 'MERN Market';
     const getAllItems = async () => {
-      const response = await fetch('http://localhost:5050');
+      const response = await fetch(`${process.env.REACT_APP_BACKEND_URL}`);
       const jsonResponse = await response.json();
       setAllIetms(jsonResponse);
     };

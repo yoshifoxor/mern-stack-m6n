@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 const Register = () => {
   const [name, setName] = useState('');
@@ -8,7 +8,7 @@ const Register = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
-      const response = await fetch('http://localhost:5050/user/register', {
+      const response = await fetch(`${process.env.REACT_APP_BACKEND_URL}/user/register`, {
         method: 'POST',
         headers: {
           Accept: 'application/json',
@@ -26,6 +26,10 @@ const Register = () => {
       alert('ユーザー登録失敗');
     }
   };
+
+  useEffect(() => {
+    document.title = 'ユーザー登録ページ';
+  }, []);
 
   return (
     <div>

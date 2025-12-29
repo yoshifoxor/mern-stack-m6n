@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 const Login = () => {
   const [email, setEmail] = useState('');
@@ -7,7 +7,7 @@ const Login = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
-      const response = await fetch('http://localhost:5050/user/login', {
+      const response = await fetch(`${process.env.REACT_APP_BACKEND_URL}/user/login`, {
         method: 'POST',
         headers: {
           Accept: 'application/json',
@@ -25,6 +25,10 @@ const Login = () => {
       alert('ログイン失敗');
     }
   };
+
+  useEffect(() => {
+    document.title = 'ログインページ';
+  }, []);
 
   return (
     <div>

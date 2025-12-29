@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import useAuth from '../../utils/useAuth';
-// import ImgInput from '../../components/imgInput';
+import ImgInput from '../../components/imgInput';
 
 const CreateItem = () => {
   const [title, setTitle] = useState('');
@@ -11,7 +11,7 @@ const CreateItem = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
-      const response = await fetch('http://localhost:5050/item/create', {
+      const response = await fetch(`${process.env.REACT_APP_BACKEND_URL}/item/create`, {
         method: 'POST',
         headers: {
           Accept: 'application/json',
@@ -32,13 +32,17 @@ const CreateItem = () => {
     }
   };
 
+  useEffect(() => {
+    document.title = 'アイテム作成ページ';
+  }, []);
+
   const loginUser = useAuth();
 
   if (loginUser) {
     return (
       <div>
         <h1 className="page-title">アイテム作成</h1>
-        {/* <ImgInput setImage={setImage} /> */}
+        <ImgInput setImage={setImage} />
         <form onSubmit={handleSubmit}>
           <input
             value={title}

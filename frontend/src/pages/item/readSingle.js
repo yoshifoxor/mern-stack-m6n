@@ -13,7 +13,7 @@ const ReadSingleItem = () => {
     document.title = title;
 
     const getSingleItem = async () => {
-      const response = await fetch(`http://localhost:5050/item/${params.id}`);
+      const response = await fetch(`${process.env.REACT_APP_BACKEND_URL}/item/${params.id}`);
       const jsonResponse = await response.json();
       setTitle(jsonResponse.singleItem.title);
       setPrice(jsonResponse.singleItem.price);

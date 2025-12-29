@@ -12,8 +12,9 @@ const UpdateItem = () => {
   const [email, setEmail] = useState('');
 
   useEffect(() => {
+    document.title = 'アイテム編集ページ';
     const getSingleItem = async () => {
-      const response = await fetch(`http://localhost:5050/item/${params.id}`);
+      const response = await fetch(`${process.env.REACT_APP_BACKEND_URL}/item/${params.id}`);
       const jsonResponse = await response.json();
       setTitle(jsonResponse.singleItem.title);
       setPrice(jsonResponse.singleItem.price);
@@ -28,7 +29,7 @@ const UpdateItem = () => {
     e.preventDefault();
     try {
       const response = await fetch(
-        `http://localhost:5050/item/update/${params.id}`,
+        `${process.env.REACT_APP_BACKEND_URL}/item/update/${params.id}`,
         {
           method: 'PUT',
           headers: {
